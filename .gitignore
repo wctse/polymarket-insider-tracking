@@ -15,3 +15,6 @@ bot.log
 # IDE
 .vscode/
 .idea/
+
+# gstack security reports
+.gstack/

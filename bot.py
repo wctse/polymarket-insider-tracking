@@ -29,6 +29,13 @@ from rules import evaluate
 from pnl import compute_wallet_pnl
 from sinks.telegram_sink import TelegramSink
 
+
+def _authorized(update: Update) -> bool:
+    """Check if the incoming message is from the configured chat."""
+    if not TELEGRAM_CHAT_ID:
+        return True  # No restriction if chat_id not configured
+    return str(update.effective_chat.id) == str(TELEGRAM_CHAT_ID)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)-8s %(name)s: %(message)s",
@@ -151,6 +158,8 @@ async def polling_loop():
 # ── Telegram Commands ──
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _authorized(update):
+        return
     text = (
         "🔍 <b>Polymarket Insider Bot</b>\n"
         "\n"
@@ -168,6 +177,8 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def cmd_status(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _authorized(update):
+        return
     with get_db() as conn:
         stats = get_stats(conn)
     text = (
@@ -184,6 +195,8 @@ async def cmd_status(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def cmd_recent(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not _authorized(update):
+        return
     with get_db() as conn:
         alerts = get_recent_alerts(conn, limit=10)
     if not alerts:
